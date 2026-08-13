@@ -1,0 +1,43 @@
+{
+  "job_title": "Machine Learning Engineer",
+  "company": "Example Corp",
+  "description": "We are looking for a Machine Learning Engineer to design, build, and deploy ML models in production. You will work closely with data engineers and product teams to turn research prototypes into reliable, scalable services.",
+  "required_skills": [
+    "python",
+    "machine learning",
+    "sql",
+    "scikit-learn",
+    "pandas",
+    "git"
+  ],
+  "preferred_skills": [
+    "deep learning",
+    "pytorch",
+    "tensorflow",
+    "nlp",
+    "docker",
+    "aws",
+    "mlops",
+    "airflow"
+  ],
+  "min_experience_years": 2,
+  "education_requirements": {
+    "min_degree": "Bachelor",
+    "preferred_degree": "Master",
+    "preferred_fields": [
+      "Computer Science",
+      "Data Science",
+      "Statistics",
+      "Mathematics",
+      "Engineering"
+    ]
+  },
+  "weights": {
+    "required_skills": 0.35,
+    "preferred_skills": 0.10,
+    "tfidf_similarity": 0.20,
+    "semantic_similarity": 0.20,
+    "experience": 0.05,
+    "education": 0.10
+  }
+}
