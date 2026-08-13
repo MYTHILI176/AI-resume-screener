@@ -1,0 +1,17 @@
+Sara Khan
+Frontend Developer
+
+SUMMARY
+Frontend Developer with 2 years of experience building responsive web interfaces.
+
+SKILLS
+HTML, CSS, JavaScript, React, Git, Python (basic), Web Design
+
+EXPERIENCE
+Frontend Developer, WebDesigns Ltd (2022 - Present)
+- Built responsive UI components using React and CSS.
+- Collaborated with design and backend teams using Git.
+- 2 years of experience in frontend development.
+
+EDUCATION
+B.S. in Computer Science, Delhi University (2022)

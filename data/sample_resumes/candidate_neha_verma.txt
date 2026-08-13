@@ -1,0 +1,17 @@
+Neha Verma
+Data Scientist
+
+SUMMARY
+Data Scientist with 4 years of experience in predictive modeling and analytics.
+
+SKILLS
+Python, machine learning, sql, scikit-learn, pandas, git, statistics, R, data analysis
+
+EXPERIENCE
+Data Scientist, InsightTech (2020 - Present)
+- Built predictive models using Python and scikit-learn.
+- Performed statistical data analysis on large datasets using pandas and SQL.
+- 4 years of experience in data science roles.
+
+EDUCATION
+M.Tech in Computer Science, IIT Bombay (2020)

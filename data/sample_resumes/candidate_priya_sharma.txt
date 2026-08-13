@@ -1,0 +1,17 @@
+Priya Sharma
+Machine Learning Engineer
+
+SUMMARY
+Machine Learning Engineer with 5 years of experience building and deploying scalable AI systems.
+
+SKILLS
+Python, machine learning, sql, scikit-learn, pandas, git, deep learning, pytorch, tensorflow, nlp, docker, aws, mlops, airflow
+
+EXPERIENCE
+Lead ML Engineer, AI Solutions Corp (2019 - Present)
+- Developed deep learning models using PyTorch and TensorFlow for NLP applications.
+- Created robust MLOps pipelines using Docker, AWS, and Airflow.
+- 5 years of experience in machine learning and software engineering.
+
+EDUCATION
+PhD in Data Science, IISc Bangalore (2019)

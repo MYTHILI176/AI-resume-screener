@@ -1,0 +1,17 @@
+Arjun Mehta
+Software Engineer
+
+SUMMARY
+Backend software engineer with 3 years of experience in backend development.
+
+SKILLS
+Java, SQL, Python, Git, Spring Boot, REST APIs
+
+EXPERIENCE
+Software Engineer, FinServe Technologies (2021 - Present)
+- Developed REST APIs using Java and Spring Boot for a payments platform.
+- Wrote SQL queries for reporting and reconciliation.
+- 3 years of experience in software development.
+
+EDUCATION
+B.E. in Information Technology, Pune University (2020)
