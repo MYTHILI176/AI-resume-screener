@@ -6,10 +6,7 @@ description using a blend of lexical and semantic similarity, and
 produces an AI-generated recruiter explanation for every candidate —
 with an interactive Streamlit dashboard on top.
 
-Built by **[Your Name]** — [github.com/your-github-username](https://github.com/your-github-username)
-
-> Replace the name/link above and the screenshots in `docs/screenshots/`
-> before submitting — see [Prep checklist](#prep-checklist-before-you-submit).
+Built by **Mythili**
 
 ---
 
@@ -37,7 +34,7 @@ Resume (.pdf / .docx / .txt)
              ▼             configurable weights (data/job_description.json)
        ┌───────────┐
        │  Ranking  │  src/ranker.py — sorts candidates, flags a
-       └─────┬─────┘  Top-N shortlist
+       └─────┬─────┘  Top-N shortlist based on minimum score thresholds
              ▼
    ┌───────────────────┐
    │  LLM Explanation   │  src/explainer.py — Claude explains the *already
@@ -59,6 +56,9 @@ Resume (.pdf / .docx / .txt)
   skills weighted far more heavily. This mirrors how a human recruiter
   actually screens: preferred skills are a bonus/tie-breaker, required
   skills are closer to a gate. See `data/job_description.json` → `weights`.
+- **Dynamic Shortlisting**. Candidates are shortlisted not just by being in
+  the Top-N, but by passing a configurable minimum score threshold. This prevents
+  weak candidates from being shortlisted just because they were the "best of the worst".
 - **The LLM explains a score it didn't compute.** The explanation model
   is given the already-computed breakdown (matched/missing skills,
   similarity numbers) and asked to summarize it, not to freelance a
@@ -69,6 +69,12 @@ Resume (.pdf / .docx / .txt)
   automatically). No `ANTHROPIC_API_KEY`? Explanations fall back to a
   template built from the same score breakdown. The pipeline never
   hard-fails because of a missing API key.
+
+### Design Tradeoffs
+
+1. **Deterministic Scoring vs. Pure LLM Evaluation:** We chose a deterministic approach (TF-IDF + embeddings + regex skill extraction) for the core score, rather than asking an LLM to rate the resume. **Tradeoff:** This requires maintaining a skill taxonomy (`skill_extractor.py`), but the benefit is massive: scores are 100% reproducible, mathematically explainable, and run orders of magnitude faster (and cheaper) than zero-shot LLM evaluations.
+2. **Local Sentence Embeddings vs. Cloud API:** We default to a small `sentence-transformers` model (`all-MiniLM-L6-v2`) running locally. **Tradeoff:** This adds a hefty dependency (`torch`) and a slight startup delay to download weights. However, it ensures the pipeline can run entirely offline without leaking PII (candidate resumes) to a third-party embedding provider like OpenAI.
+3. **Threshold-based Shortlisting vs. Fixed Top-N:** We added a hard score threshold (default 50/100) on top of the Top-N ranking. **Tradeoff:** The recruiter might see fewer than N candidates shortlisted if the applicant pool is weak. This is a deliberate design choice to prevent the system from endorsing poor fits just to fill a quota.
 
 ---
 

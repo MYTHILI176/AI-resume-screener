@@ -60,8 +60,9 @@ with st.sidebar:
     
     st.divider()
     st.subheader("3️⃣ Screening Settings")
-    max_candidates = min(10, len(resume_files) if resume_files else 5)
+    max_candidates = max(2, min(10, len(resume_files) if resume_files else 5))
     shortlist_size = st.slider("Top-N shortlist", 1, max_candidates, min(5, max_candidates))
+    score_threshold = st.slider("Minimum score to shortlist", 0, 100, 50)
     use_llm = st.checkbox("Generate AI explanations", value=False)
     
     st.divider()
@@ -77,6 +78,7 @@ with st.sidebar:
                         resumes_dir=resumes_dir,
                         job_description_path=jd_path,
                         shortlist_size=shortlist_size,
+                        score_threshold=score_threshold,
                         generate_explanations=use_llm,
                     )
                     save_results(st.session_state.df, "output")
@@ -103,6 +105,9 @@ if df is None or df.empty:
 
 df = df.sort_values("rank", ascending=True)
 
+# Dynamically re-apply shortlist logic so loaded sample data respects current sliders
+df["shortlisted"] = (df["rank"] <= shortlist_size) & (df["final_score"] >= score_threshold)
+
 # ===== SUMMARY METRICS =====
 st.divider()
 st.markdown("### Resume Screening Results")
@@ -114,6 +119,7 @@ col2.metric("Shortlisted", int(df["shortlisted"].sum()))
 col3.metric("Avg. Score", f"{df['final_score'].mean():.1f}")
 
 st.divider()
+st.info(f"💡 **Shortlist Logic:** Candidates are shortlisted if they rank in the Top {shortlist_size} **AND** score at least {score_threshold}/100.")
 
 # ===== RANKED TABLE =====
 st.subheader("📋 Ranked Candidates")
@@ -183,23 +189,27 @@ st.dataframe(
 )
 
 # ===== CHART WITH PROPER SCALE =====
-st.subheader("📈 Score Distribution (0-100 scale)")
+st.subheader("📈 Score Distribution")
+
+df_plot = df.sort_values("final_score", ascending=True)
 
 fig_bar = go.Figure()
 fig_bar.add_trace(go.Bar(
-    x=df["candidate_name"],
-    y=df["final_score"],
-    marker_color=['#28a745' if x else '#ffc107' for x in df["shortlisted"]],
-    text=[f"{s:.1f}" for s in df["final_score"]],
+    y=df_plot["candidate_name"],
+    x=df_plot["final_score"],
+    orientation="h",
+    marker_color=['#28a745' if x else '#ffc107' for x in df_plot["shortlisted"]],
+    text=[f"{s:.1f}" for s in df_plot["final_score"]],
     textposition="outside",
 ))
 fig_bar.update_layout(
-    yaxis=dict(range=[0, 100]),
+    xaxis=dict(range=[0, 100]),
     title="Score Range: 0-100",
-    yaxis_title="Score",
-    xaxis_title="Candidate",
-    height=400,
+    xaxis_title="Score",
+    yaxis_title="",
+    height=max(400, len(df)*35),
     showlegend=False,
+    margin=dict(l=150)
 )
 st.plotly_chart(fig_bar, use_container_width=True)
 
@@ -210,7 +220,7 @@ col_csv, col_json = st.columns(2)
 with col_csv:
     csv_data = df.to_csv(index=False)
     st.download_button(
-        label="📥 Download CSV",
+        label=f"📥 Download All {len(df)} Candidates (CSV)",
         data=csv_data,
         file_name="ranked_candidates.csv",
         mime="text/csv",
@@ -220,7 +230,7 @@ with col_csv:
 with col_json:
     json_data = df.to_json(orient="records", indent=2)
     st.download_button(
-        label="📥 Download JSON",
+        label=f"📥 Download All {len(df)} Candidates (JSON)",
         data=json_data,
         file_name="ranked_candidates.json",
         mime="application/json",
@@ -281,19 +291,39 @@ comp_names = st.multiselect("Select 2-3 candidates to compare", df["candidate_na
 
 if len(comp_names) >= 2:
     comp_df = df[df["candidate_name"].isin(comp_names)].set_index("candidate_name")
-    cats = ["required_skill_coverage", "preferred_skill_coverage", "tfidf_similarity", "semantic_similarity", "education_score"]
-    cats = [c for c in cats if c in comp_df.columns]
+    
+    # Map column names to readable labels for the radar chart
+    radar_metrics = {
+        "required_skill_coverage": "Req Skills Match",
+        "preferred_skill_coverage": "Pref Skills Match",
+        "tfidf_similarity": "Keyword Match",
+        "semantic_similarity": "Semantic Match",
+        "education_score": "Education Match"
+    }
+    
+    cats = [c for c in radar_metrics.keys() if c in comp_df.columns]
+    cat_labels = [radar_metrics[c] for c in cats]
     
     if cats:
         fig = go.Figure()
         for n in comp_names:
             vals = comp_df.loc[n, cats].fillna(0).tolist()
-            fig.add_trace(go.Scatterpolar(r=vals+[vals[0]], theta=cats+[cats[0]], fill="toself", name=n))
+            fig.add_trace(go.Scatterpolar(r=vals+[vals[0]], theta=cat_labels+[cat_labels[0]], fill="toself", name=n))
         fig.update_layout(polar=dict(radialaxis=dict(visible=True, range=[0, 1])), height=450)
         st.plotly_chart(fig, use_container_width=True)
         
-        compare_cols = ["final_score", "required_skill_coverage", "preferred_skill_coverage", "tfidf_similarity", "semantic_similarity", "experience_years", "education_score"]
-        compare_cols = [c for c in compare_cols if c in comp_df.columns]
-        st.dataframe(comp_df[compare_cols].T, use_container_width=True)
+        # Display the comparison table with cleaner column names
+        compare_cols = ["final_score", "experience_years"] + cats
+        compare_df = comp_df[compare_cols].T
+        
+        # Rename index for the display table
+        rename_dict = {
+            "final_score": "Final Score",
+            "experience_years": "Experience (Years)"
+        }
+        rename_dict.update(radar_metrics)
+        compare_df = compare_df.rename(index=rename_dict)
+        
+        st.dataframe(compare_df, use_container_width=True)
 else:
     st.caption("📌 Select 2+ candidates to compare")

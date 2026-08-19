@@ -30,12 +30,14 @@ def rank_resumes(
     resumes_dir: str,
     job_description_path: str,
     shortlist_size: int = 5,
+    score_threshold: float = 50.0,
     generate_explanations: bool = True,
 ) -> pd.DataFrame:
     """
     Run the full pipeline over every resume in `resumes_dir` and return a
     DataFrame sorted by final_score (descending), with a `shortlisted`
-    boolean column marking the top `shortlist_size` candidates.
+    boolean column marking the top `shortlist_size` candidates who also
+    meet the `score_threshold`.
     """
     with open(job_description_path, "r", encoding="utf-8") as f:
         job_description = json.load(f)
@@ -73,16 +75,23 @@ def rank_resumes(
                 "tfidf_similarity": breakdown.tfidf_similarity,
                 "semantic_similarity": breakdown.semantic_similarity,
                 "experience_years": breakdown.experience_years,
+                "experience_score": breakdown.experience_score,
                 "education_degree": breakdown.education_degree,
                 "education_fields": ", ".join(breakdown.education_fields),
                 "education_score": breakdown.education_score,
+                "weight_required_skills": breakdown.weights_used.get("required_skills", 0.35),
+                "weight_preferred_skills": breakdown.weights_used.get("preferred_skills", 0.10),
+                "weight_tfidf_similarity": breakdown.weights_used.get("tfidf_similarity", 0.20),
+                "weight_semantic_similarity": breakdown.weights_used.get("semantic_similarity", 0.20),
+                "weight_experience": breakdown.weights_used.get("experience", 0.05),
+                "weight_education": breakdown.weights_used.get("education", 0.10),
                 "explanation": explanation,
             }
         )
 
     df = pd.DataFrame(rows).sort_values("final_score", ascending=False).reset_index(drop=True)
     df.insert(0, "rank", df.index + 1)
-    df["shortlisted"] = df["rank"] <= shortlist_size
+    df["shortlisted"] = (df["rank"] <= shortlist_size) & (df["final_score"] >= score_threshold)
     return df
 
 
@@ -119,6 +128,9 @@ def main():
         "--shortlist-size", type=int, default=5, help="Number of top candidates to shortlist."
     )
     parser.add_argument(
+        "--score-threshold", type=float, default=50.0, help="Minimum score to be shortlisted."
+    )
+    parser.add_argument(
         "--no-explanations",
         action="store_true",
         help="Skip LLM explanation generation (faster, useful for testing).",
@@ -129,6 +141,7 @@ def main():
         resumes_dir=args.resumes_dir,
         job_description_path=args.job_description,
         shortlist_size=args.shortlist_size,
+        score_threshold=args.score_threshold,
         generate_explanations=not args.no_explanations,
     )
 
