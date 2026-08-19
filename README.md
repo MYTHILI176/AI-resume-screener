@@ -184,32 +184,7 @@ If `sentence-transformers` isn't installed, the semantic weight is
 automatically redistributed to TF-IDF so scores stay comparable and the
 pipeline still runs end to end.
 
----
 
-## Screenshots
-
-> Add real screenshots here before submitting. Suggested shots:
-> 1. Ranked candidate table with shortlist highlighted
-> 2. Candidate detail view with AI explanation
-> 3. Candidate comparison radar chart
-
-<!--
-![Ranked candidates](docs/screenshots/ranked_table.png)
-![Candidate detail](docs/screenshots/candidate_detail.png)
-![Comparison view](docs/screenshots/comparison_view.png)
--->
-
----
-
-## Prep checklist before you submit
-
-- [ ] Replace `[Your Name]` and the GitHub link at the top of this README
-- [ ] Add 2-3 real dashboard screenshots to `docs/screenshots/` and uncomment the image links above
-- [ ] Set `ANTHROPIC_API_KEY` and re-run once to capture a real (non-template) LLM explanation in a screenshot
-- [ ] Skim `docs/EVALUATION_NOTES.md` before the walkthrough
-- [ ] Follow `docs/COMMIT_SEQUENCE.md` for a clean, readable commit history
-
----
 
 ## License
 
